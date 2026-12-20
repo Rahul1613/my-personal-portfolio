@@ -39,7 +39,8 @@ function GlassCard({ children, style = {}, hoverAccent = ACCENT, ...rest }) {
     <div
       style={{
         background: 'rgba(255,255,255,0.03)',
-        backdropFilter: 'blur(12px)',
+        backdropFilter: 'blur(6px)',
+        transform: 'translateZ(0)',
         border: '1px solid rgba(255,255,255,0.07)',
         borderRadius: '16px',
         transition: 'border-color 0.25s, box-shadow 0.25s',

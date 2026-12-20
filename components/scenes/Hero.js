@@ -72,6 +72,7 @@ export default function Hero({ activePath }) {
         muted
         loop
         playsInline
+        preload="metadata"
         aria-hidden="true"
         style={{
           position: 'absolute', inset: 0,
@@ -81,6 +82,8 @@ export default function Hero({ activePath }) {
           zIndex: 0,
           opacity: 0.38,
           filter: 'saturate(1.2) brightness(0.85)',
+          willChange: 'transform',
+          transform: 'translateZ(0)',
         }}
       >
         <source src="/hero-bg.mp4" type="video/mp4" />
@@ -247,7 +250,7 @@ export default function Hero({ activePath }) {
               whileHover={{ y: -3, scale: 1.02 }}
               style={{
                 background: 'rgba(255,255,255,0.03)',
-                backdropFilter: 'blur(12px)',
+                backdropFilter: 'blur(6px)',
                 border: '1px solid rgba(255,255,255,0.07)',
                 borderRadius: '14px',
                 padding: '20px',

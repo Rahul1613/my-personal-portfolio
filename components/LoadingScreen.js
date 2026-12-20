@@ -17,12 +17,12 @@ export default function LoadingScreen({ onComplete }) {
 
   useEffect(() => {
     const intervals = [
-      setTimeout(() => setProgress(30),  200),
-      setTimeout(() => setProgress(60),  600),
-      setTimeout(() => setProgress(85),  1100),
-      setTimeout(() => setProgress(100), 1600),
-      setTimeout(() => setPhase(1),      1700),
-      setTimeout(() => setDone(true),    2400),
+      setTimeout(() => setProgress(38),  80),
+      setTimeout(() => setProgress(72),  260),
+      setTimeout(() => setProgress(92),  480),
+      setTimeout(() => setProgress(100), 680),
+      setTimeout(() => setPhase(1),      740),
+      setTimeout(() => setDone(true),    1050),
     ];
     return () => intervals.forEach(clearTimeout);
   }, []);

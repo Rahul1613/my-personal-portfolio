@@ -30,10 +30,10 @@ const spaceGrotesk = Space_Grotesk({
 });
 
 export const metadata = {
-  title: 'Rahul Hiratsingh Sisode — Developer · Marketer · Security',
+  title: 'Rahul Hiratsingh Sisode — AppSec · Developer · Marketer',
   description:
-    '3 self-shipped products. 4 real internships. Zero fluff. Explore Rahul\'s portfolio through Developer, Marketer, or Security Analyst lenses.',
-  keywords: ['AI Developer', 'Full Stack', 'React', 'Django', 'Security', 'Marketing', 'Portfolio'],
+    'Certified Ethical Hacker (CEH), B.E. (AI & ML) 2026 & MBA in progress. Explore Rahul\'s portfolio across Developer, Marketer, and Security Analyst paths — AgentForge, SafeGuard, WebGuard, VidyutNav, CrackStation, GitaMind & more.',
+  keywords: ['Certified Ethical Hacker', 'CEH', 'Application Security', 'AI Developer', 'Full Stack', 'Next.js', 'React', 'Django', 'Kotlin', 'Security', 'Marketing', 'Portfolio'],
   authors: [{ name: 'Rahul Hiratsingh Sisode' }],
   openGraph: {
     title: 'Rahul Hiratsingh Sisode — Choose Your Path',

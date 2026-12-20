@@ -1,6 +1,6 @@
 'use client';
 import { motion } from 'framer-motion';
-import { EDUCATION } from '../../lib/resumeData';
+import { EDUCATION, ACHIEVEMENTS } from '../../lib/resumeData';
 
 export default function Education({ activePath }) {
   const accentMap = { developer: '#3B82F6', marketing: '#F59E0B', security: '#10B981', all: '#6366F1' };
@@ -25,7 +25,7 @@ export default function Education({ activePath }) {
               viewport={{ once: true }}
               transition={{ delay: i * 0.1 }}
               style={{
-                background: 'rgba(255,255,255,0.03)', backdropFilter: 'blur(12px)',
+                background: 'rgba(255,255,255,0.03)', backdropFilter: 'blur(6px)', transform: 'translateZ(0)',
                 border: '1px solid rgba(255,255,255,0.07)', borderRadius: '16px',
                 padding: '28px', position: 'relative', overflow: 'hidden',
                 transition: 'border-color 0.25s',
@@ -44,6 +44,31 @@ export default function Education({ activePath }) {
             </motion.div>
           ))}
         </div>
+
+        {/* Achievements & Focus */}
+        <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} style={{ marginTop: '48px' }}>
+          <p style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', color: '#4B5563', letterSpacing: '0.18em', marginBottom: '16px' }}>ACHIEVEMENTS &amp; HIGHLIGHTS</p>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '12px' }}>
+            {ACHIEVEMENTS.map((item, i) => (
+              <div
+                key={i}
+                style={{
+                  background: 'rgba(255,255,255,0.025)',
+                  border: `1px solid ${accent}22`,
+                  borderRadius: '14px',
+                  padding: '20px',
+                }}
+              >
+                <p style={{ fontFamily: 'var(--font-grotesk, var(--font-body))', fontSize: '14px', fontWeight: '600', color: '#F2F3F5', marginBottom: '6px' }}>
+                  {item.title}
+                </p>
+                <p style={{ fontFamily: 'var(--font-body)', fontSize: '12.5px', color: '#9CA3AF', lineHeight: 1.55 }}>
+                  {item.detail}
+                </p>
+              </div>
+            ))}
+          </div>
+        </motion.div>
       </div>
     </section>
   );

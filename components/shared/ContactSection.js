@@ -47,7 +47,7 @@ export default function ContactSection() {
               style={{
                 display: 'flex', alignItems: 'center', gap: '14px',
                 background: link.cta ? 'rgba(99,102,241,0.08)' : 'rgba(255,255,255,0.025)',
-                backdropFilter: 'blur(12px)',
+                backdropFilter: 'blur(6px)', transform: 'translateZ(0)',
                 border: link.cta ? '1px solid rgba(99,102,241,0.25)' : '1px solid rgba(255,255,255,0.06)',
                 borderRadius: '12px', padding: '18px 20px', textDecoration: 'none',
                 transition: 'border-color 0.2s, background 0.2s',

@@ -7,6 +7,8 @@ export default function Cursor() {
   const pos  = useRef({ x: -100, y: -100 });
   const curr = useRef({ x: -100, y: -100 });
   const raf  = useRef(null);
+  const lastStateRef = useRef('default');
+  const lastLabelRef = useRef('');
   const [state, setState] = useState('default'); // default | expanded | hidden
   const [label, setLabel] = useState('');
 
@@ -15,36 +17,53 @@ export default function Cursor() {
     if (isTouchDevice()) return;
 
     const onMove = (e) => {
-      pos.current = { x: e.clientX, y: e.clientY };
+      pos.current.x = e.clientX;
+      pos.current.y = e.clientY;
 
-      const el = document.elementFromPoint(e.clientX, e.clientY);
+      // Use e.target directly instead of elementFromPoint() to avoid forced layout
+      const el = e.target instanceof Element ? e.target : null;
       if (!el) return;
 
+      let nextState = 'default';
+      let nextLabel = '';
       if (el.closest('.hero__canvas')) {
-        setState('hidden'); setLabel('');
+        nextState = 'hidden';
       } else if (el.closest('.pcard')) {
-        setState('expanded'); setLabel('VIEW');
+        nextState = 'expanded';
+        nextLabel = 'VIEW';
       } else if (el.closest('.d3-node')) {
-        setState('expanded'); setLabel('');
+        nextState = 'expanded';
       } else if (el.closest('[data-drag]')) {
-        setState('expanded'); setLabel('DRAG');
+        nextState = 'expanded';
+        nextLabel = 'DRAG';
       } else if (el.closest('a') || el.closest('button')) {
-        setState('expanded'); setLabel('');
-      } else {
-        setState('default'); setLabel('');
+        nextState = 'expanded';
+      }
+
+      if (nextState !== lastStateRef.current) {
+        lastStateRef.current = nextState;
+        setState(nextState);
+      }
+      if (nextLabel !== lastLabelRef.current) {
+        lastLabelRef.current = nextLabel;
+        setLabel(nextLabel);
       }
     };
 
-    // Lerp loop — 80ms weighted follow
+    // GPU-composited lerp loop using translate3d (zero layout/paint per frame)
     const tick = () => {
-      const lx = curr.current.x + (pos.current.x - curr.current.x) * 0.13;
-      const ly = curr.current.y + (pos.current.y - curr.current.y) * 0.13;
-      curr.current = { x: lx, y: ly };
+      const dx = pos.current.x - curr.current.x;
+      const dy = pos.current.y - curr.current.y;
+      if (Math.abs(dx) > 0.08 || Math.abs(dy) > 0.08) {
+        curr.current.x += dx * 0.16;
+        curr.current.y += dy * 0.16;
 
-      const dot = dotRef.current;
-      const lbl = labelRef.current;
-      if (dot) { dot.style.left = `${lx}px`; dot.style.top = `${ly}px`; }
-      if (lbl) { lbl.style.left = `${lx}px`; lbl.style.top = `${ly}px`; }
+        const transform = `translate3d(${curr.current.x}px, ${curr.current.y}px, 0) translate(-50%, -50%)`;
+        const dot = dotRef.current;
+        const lbl = labelRef.current;
+        if (dot) dot.style.transform = transform;
+        if (lbl) lbl.style.transform = transform;
+      }
 
       raf.current = requestAnimationFrame(tick);
     };
@@ -63,11 +82,13 @@ export default function Cursor() {
       <div
         ref={dotRef}
         className={`cursor-dot ${state === 'expanded' ? 'expanded' : ''} ${state === 'hidden' ? 'hidden' : ''}`}
+        style={{ left: 0, top: 0, willChange: 'transform' }}
         aria-hidden="true"
       />
       <div
         ref={labelRef}
         className={`cursor-label ${label ? 'show' : ''}`}
+        style={{ left: 0, top: 0, willChange: 'transform' }}
         aria-hidden="true"
       >
         {label}

@@ -19,7 +19,6 @@ const MarketerZone   = dynamic(() => import('../components/personas/MarketerZone
 const SecurityZone   = dynamic(() => import('../components/personas/SecurityZone'),   { ssr: false });
 
 function PortfolioContent() {
-  const [loaded, setLoaded] = useState(false);
   const [activePath, setActivePath] = useState('all'); // 'all' | 'developer' | 'marketing' | 'security'
   const [transitioning, setTransitioning] = useState(false);
   const searchParams = useSearchParams();
@@ -47,26 +46,50 @@ function PortfolioContent() {
     document.documentElement.style.setProperty('--accent-mid', a.mid);
   }, [activePath]);
 
-  // Lenis + GSAP init
+  // Lenis + GSAP init (clean ticker removal + snappier smooth scroll)
   useEffect(() => {
-    if (!loaded) return;
     let lenis;
+    let gsapRef;
+    let scrollTriggerRef;
+    let tickerCb;
+    let cancelled = false;
+
     const init = async () => {
-      const LenisModule  = await import('@studio-freight/lenis');
-      const { gsap }     = await import('gsap');
-      const { ScrollTrigger } = await import('gsap/ScrollTrigger');
+      const [LenisModule, { gsap }, { ScrollTrigger }] = await Promise.all([
+        import('@studio-freight/lenis'),
+        import('gsap'),
+        import('gsap/ScrollTrigger'),
+      ]);
+      if (cancelled) return;
+      gsapRef = gsap;
+      scrollTriggerRef = ScrollTrigger;
       gsap.registerPlugin(ScrollTrigger);
       const Lenis = LenisModule.default || LenisModule.Lenis;
-      lenis = new Lenis({ duration: 1.2, easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), smooth: true, smoothTouch: false });
+      lenis = new Lenis({
+        duration: 0.95,
+        easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+        smoothWheel: true,
+        smoothTouch: false,
+      });
       window.__lenis = lenis;
       lenis.on('scroll', ScrollTrigger.update);
-      gsap.ticker.add((time) => lenis.raf(time * 1000));
+      tickerCb = (time) => lenis.raf(time * 1000);
+      gsap.ticker.add(tickerCb);
       gsap.ticker.lagSmoothing(0);
       ScrollTrigger.refresh();
     };
     init();
-    return () => { if (lenis) { lenis.destroy(); delete window.__lenis; } };
-  }, [loaded]);
+
+    return () => {
+      cancelled = true;
+      if (gsapRef && tickerCb) gsapRef.ticker.remove(tickerCb);
+      if (lenis) {
+        if (scrollTriggerRef) lenis.off('scroll', scrollTriggerRef.update);
+        lenis.destroy();
+        delete window.__lenis;
+      }
+    };
+  }, []);
 
   const handleSelectPath = (path) => {
     setTransitioning(true);
@@ -84,7 +107,7 @@ function PortfolioContent() {
 
   return (
     <>
-      <LoadingScreen onComplete={() => setLoaded(true)} />
+      <LoadingScreen />
       <Cursor />
 
       {/* Path transition overlay */}
@@ -100,34 +123,31 @@ function PortfolioContent() {
         />
       )}
 
-      {loaded && (
-        <>
-          <Navigation activePath={activePath} />
-          <main id="main-content">
-            {/* Always shown */}
-            <Hero activePath={activePath} />
-            <PathSelect onSelect={handleSelectPath} activePath={activePath} />
+      {/* Mount immediately so assets & JS hydrate during the loading screen */}
+      <Navigation activePath={activePath} />
+      <main id="main-content">
+        {/* Always shown */}
+        <Hero activePath={activePath} />
+        <PathSelect onSelect={handleSelectPath} activePath={activePath} />
 
-            {/* Persona Zone — content swaps based on selection */}
-            <section id="persona-zone">
-              {(activePath === 'all' || activePath === 'developer') && (
-                <DeveloperZone highlighted={activePath === 'developer'} />
-              )}
-              {(activePath === 'all' || activePath === 'marketing') && (
-                <MarketerZone highlighted={activePath === 'marketing'} />
-              )}
-              {(activePath === 'all' || activePath === 'security') && (
-                <SecurityZone highlighted={activePath === 'security'} />
-              )}
-            </section>
+        {/* Persona Zone — content swaps based on selection */}
+        <section id="persona-zone">
+          {(activePath === 'all' || activePath === 'developer') && (
+            <DeveloperZone highlighted={activePath === 'developer'} />
+          )}
+          {(activePath === 'all' || activePath === 'marketing') && (
+            <MarketerZone highlighted={activePath === 'marketing'} />
+          )}
+          {(activePath === 'all' || activePath === 'security') && (
+            <SecurityZone highlighted={activePath === 'security'} />
+          )}
+        </section>
 
-            {/* Shared sections */}
-            <Education activePath={activePath} />
-            <Certifications activePath={activePath} />
-            <Contact />
-          </main>
-        </>
-      )}
+        {/* Shared sections */}
+        <Education activePath={activePath} />
+        <Certifications activePath={activePath} />
+        <Contact />
+      </main>
     </>
   );
 }

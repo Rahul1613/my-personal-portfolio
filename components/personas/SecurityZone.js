@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
-import { SECURITY_SKILLS, SECURITY_LEARNING } from '../../lib/resumeData';
+import { PROJECTS, SECURITY_SKILLS, SECURITY_LEARNING } from '../../lib/resumeData';
 
 const ACCENT = '#10B981';
 
@@ -15,7 +15,8 @@ function GlassCard({ children, style = {}, hoverAccent = ACCENT }) {
     <div
       style={{
         background: 'rgba(255,255,255,0.03)',
-        backdropFilter: 'blur(12px)',
+        backdropFilter: 'blur(6px)',
+        transform: 'translateZ(0)',
         border: '1px solid rgba(255,255,255,0.07)',
         borderRadius: '16px',
         transition: 'border-color 0.25s, box-shadow 0.25s',
@@ -113,11 +114,17 @@ const SEV_COLORS = {
   MEDIUM: { bg: 'rgba(245,158,11,0.1)', border: 'rgba(245,158,11,0.3)', text: '#FBBF24' },
 };
 
-const SEC_PROJECTS = [
-  { name: 'AI Phishing Detection Engine', severity: 'HIGH', cat: 'THREAT DETECTION', tech: 'Python · ML · NLP · React.js', desc: 'ML+NLP classifier for real-time phishing URL detection. Enterprise REST API + React threat dashboard.', github: 'https://github.com/Rahul1613/AI-POWERED-PHISHING-DETECTION-ENGINE-ENTERPRISE-ACTIVE', live: 'https://phishing-detection-ai-powered.netlify.app' },
-  { name: 'SecurePass AI', severity: 'MEDIUM', cat: 'CREDENTIAL SECURITY', tech: 'Python · AI · Cryptography', desc: 'AI password strength analyzer with entropy scoring and client-side cryptography.', github: 'https://github.com/Rahul1613/SecurePass-AI-', live: 'https://securepass-ai.netlify.app' },
-  { name: 'Image Steganography Tool', severity: 'MEDIUM', cat: 'COVERT CHANNEL', tech: 'Python · Image Processing', desc: 'LSB-based data hiding in images with zero visual degradation of carrier images.', github: 'https://github.com/Rahul1613', live: null },
-];
+const SEC_PROJECTS = PROJECTS
+  .filter((p) => p.tags.includes('security') && p.securityTag)
+  .map((p) => ({
+    name: p.name,
+    severity: p.securityTag.severity,
+    cat: p.securityTag.category,
+    tech: p.tech.join(' · '),
+    desc: p.description,
+    github: p.github,
+    live: p.live,
+  }));
 
 function IncidentCard({ project }) {
   const sev = SEV_COLORS[project.severity];
@@ -175,9 +182,10 @@ function MissionHUD() {
         <p style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', color: '#4B5563', letterSpacing: '0.15em', marginBottom: '10px' }}>CURRENTLY STUDYING</p>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
           {[
-            { label: 'Network Security Basics', done: false },
-            { label: 'TryHackMe SOC Level 1', done: false },
+            { label: 'CEH (ICE Institute)', done: true },
             { label: 'OPSWAT Academy', done: true },
+            { label: 'SIEM & MITRE ATT&CK', done: false },
+            { label: 'TryHackMe SOC Level 1', done: false },
           ].map(item => (
             <span key={item.label} style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', padding: '4px 10px', borderRadius: '5px', background: item.done ? 'rgba(16,185,129,0.1)' : 'rgba(251,191,36,0.08)', color: item.done ? ACCENT : '#FBBF24', border: `1px solid ${item.done ? ACCENT + '25' : 'rgba(251,191,36,0.2)'}` }}>
               {item.done ? '✓ ' : '⏳ '}{item.label}
@@ -210,7 +218,7 @@ function Ticker() {
 function SecuritySkills() {
   const catConfig = {
     tools:          { label: '🔧 Tools',          color: ACCENT },
-    programming:    { label: '💻 Programming',    color: '#34D399' },
+    appsec:         { label: '🛡️ AppSec',         color: '#34D399' },
     ai_security:    { label: '🤖 AI / Security',  color: '#6EE7B7' },
     certifications: { label: '📜 Certifications', color: '#FBBF24' },
   };
